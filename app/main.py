@@ -10,7 +10,7 @@ import traceback
 from app.config import settings
 from app.deps import get_user_from_session
 from app.routers import (auth, admin, reports, analytics, imports,
-                         backup, sessions, analyze, athletes)
+                         backup, sessions, analyze, athletes, password, charts, crud)
 
 app = FastAPI(title="Tul Analyzer — ITF Tul Analysis")
 app.add_middleware(SessionMiddleware, secret_key=settings.app_secret_key)
@@ -26,6 +26,9 @@ app.include_router(backup.router)
 app.include_router(sessions.router)
 app.include_router(analyze.router)
 app.include_router(athletes.router)
+app.include_router(password.router)
+app.include_router(charts.router)
+app.include_router(crud.router)
 
 
 @app.exception_handler(StarletteHTTPException)

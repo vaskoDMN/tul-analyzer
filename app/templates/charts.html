@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Диаграммы — Tul Analyzer{% endblock %}
+{% block content %}
+<h1 class="page-title">Аналитика и диаграммы</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-itf p-3">
+      <h5>Средний балл по месяцам</h5>
+      <canvas id="monthChart" height="120"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-itf p-3">
+      <h5>Топ ошибок</h5>
+      <canvas id="errorChart" height="120"></canvas>
+    </div>
+  </div>
+</div>
+{% if user and 'Администратор' in user.roles %}
+<form method="post" action="/admin/refresh_matview" class="mt-3">
+  <button class="btn btn-outline-primary">Обновить материализованное представление</button>
+</form>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const monthLabels = {{ month_labels|tojson }};
+const monthValues = {{ month_values|tojson }};
+new Chart(document.getElementById('monthChart'), {
+  type: 'line',
+  data: { labels: monthLabels, datasets: [{ label: 'Средний балл', data: monthValues, borderColor: '#2563eb', tension: .25 }] },
+  options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+const errorLabels = {{ error_labels|tojson }};
+const errorValues = {{ error_values|tojson }};
+new Chart(document.getElementById('errorChart'), {
+  type: 'bar',
+  data: { labels: errorLabels, datasets: [{ label: 'Количество', data: errorValues, backgroundColor: '#dc2626' }] },
+  options: { responsive: true, indexAxis: 'y' }
+});
+</script>
+{% endblock %}

@@ -37,9 +37,15 @@ def _rows(db, sql, params):
     return [dict(r) for r in db.execute(text(sql), params).mappings().all()]
 
 
-def _csv_response(rows, headers, filename):
+def _csv_response(rows, headers, filename, meta=None):
+    m = meta or _LAST_META
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+    w.writerow([f"Отчёт: {m.get('report', '')}"])
+    w.writerow([f"Пользователь: {m.get('operator_login', '')}"])
+    w.writerow([f"Параметры: {m.get('params', '')}"])
+    w.writerow([f"Дата: {m.get('date', '')}"])
+    w.writerow([])
     w.writerow(headers)
     for row in rows:
         w.writerow([row.get(h, "") for h in headers])
@@ -47,28 +53,43 @@ def _csv_response(rows, headers, filename):
     return StreamingResponse(
         iter([content.encode("utf-8")]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
-def _xlsx_response(rows, headers, filename):
+
+def _xlsx_response(rows, headers, filename, meta=None):
     from openpyxl import Workbook
+    m = meta or _LAST_META
     wb = Workbook()
     ws = wb.active
+    ws.title = "Данные"
     ws.append(headers)
     for row in rows:
         ws.append([row.get(h, "") for h in headers])
+    ws2 = wb.create_sheet("Метаданные")
+    ws2.append(["Поле", "Значение"])
+    ws2.append(["Отчёт", m.get("report", "")])
+    ws2.append(["Пользователь", m.get("operator_login", "")])
+    ws2.append(["Параметры", str(m.get("params", ""))])
+    ws2.append(["Дата формирования", m.get("date", "")])
     buf = io.BytesIO()
-    wb.save(buf); buf.seek(0)
+    wb.save(buf)
+    buf.seek(0)
     return StreamingResponse(
         buf,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
+
+_LAST_META = {}
+
+
 def _meta(rows, headers, user, report, params):
-    return {
+    global _LAST_META
+    _LAST_META = {
         "rows": rows,
         "headers": headers,
         "operator_login": user["логин"],
@@ -76,6 +97,9 @@ def _meta(rows, headers, user, report, params):
         "params": params,
         "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+    return _LAST_META
+
+
 
 
 @router.get("/reports")

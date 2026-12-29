@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Tul Analyzer{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<form method="post" action="{{ action }}" class="card-itf p-4" style="max-width:560px;">
+  {% for f in fields %}
+  <div class="mb-3">
+    <label class="form-label">{{ f.label }}</label>
+    <input type="{{ f.type }}" name="{{ f.name }}" value="{{ f.value }}" class="form-control">
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary">Сохранить</button>
+  <a href="javascript:history.back()" class="btn btn-outline-secondary">Назад</a>
+</form>
+{% endblock %}
