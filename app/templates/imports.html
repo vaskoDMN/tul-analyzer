@@ -15,16 +15,38 @@
 <h5 class="fw-bold mb-3">Журнал импорта</h5>
 <div class="table-itf">
   <table class="table table-itf mb-0">
-    <thead><tr><th>Дата</th><th>Файл</th><th>Всего</th><th>Принято</th><th>Отклонено</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Файл</th>
+        <th>Всего</th>
+        <th>Принято</th>
+        <th>Отклонено</th>
+        <th>Протокол</th>
+      </tr>
+    </thead>
     <tbody>
     {% for l in logs %}
     <tr>
       <td class="text-muted">{{ l.дата.strftime('%Y-%m-%d %H:%M') if l.дата else '—' }}</td>
       <td class="fw-medium">{{ l.имя_файла }}</td>
       <td>{{ l.всего_строк }}</td>
-      <td><span class="badge badge-soft-success">{{ l.принято }}</span></td>
-      <td><span class="badge {{ 'badge-soft-danger' if l.отклонено > 0 else 'badge-soft-info' }}">{{ l.отклонено }}</span></td>
+      <td>
+        <span class="badge" style="background:#dcfce7;color:#166534;font-weight:600;">
+          {{ l.принято }}
+        </span>
+      </td>
+      <td>
+        <span class="badge" style="background:{{ '#fee2e2' if l.отклонено > 0 else '#e0f2fe' }};color:{{ '#991b1b' if l.отклонено > 0 else '#075985' }};font-weight:600;">
+          {{ l.отклонено }}
+        </span>
+      </td>
+      <td class="text-muted small" style="max-width:420px;">
+        {{ (l.протокол or '—')[:120] }}{% if l.протокол and l.протокол|length > 120 %}…{% endif %}
+      </td>
     </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted py-3">Записей нет</td></tr>
     {% endfor %}
     </tbody>
   </table>
