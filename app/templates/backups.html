@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Резервное копирование — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="page-title mb-0">Резервное копирование</h1>
+  <form method="post" action="/backups/run">
+    <button class="btn btn-itf-primary"><i class="bi bi-cloud-arrow-down me-1"></i>Создать резервную копию</button>
+  </form>
+</div>
+
+<div class="table-itf">
+  <table class="table table-itf mb-0">
+    <thead><tr><th>Дата</th><th>Файл</th><th>Размер</th><th>Статус</th><th>Ошибка</th><th>Инициатор</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td class="text-muted">{{ r.дата.strftime('%Y-%m-%d %H:%M') if r.дата else '—' }}</td>
+      <td class="fw-medium"><code>{{ r.имя_файла }}</code></td>
+      <td>{{ r.размер_байт or 0 }} байт</td>
+      <td>
+        <span class="badge {{ 'badge-soft-success' if r.статус == 'OK' else 'badge-soft-danger' }}">{{ r.статус }}</span>
+      </td>
+      <td class="text-danger small">{{ r.ошибка or '' }}</td>
+      <td>{{ r.инициатор }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

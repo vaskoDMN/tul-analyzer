@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Tul Analyzer — ITF{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  :root {
+    --itf-navy: #0f172a; --itf-blue: #1d4ed8; --itf-red: #dc2626;
+    --itf-bg: #f1f5f9; --itf-card: #ffffff; --itf-muted: #64748b;
+  }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--itf-bg); color: #0f172a;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .navbar-itf {
+    background: linear-gradient(135deg, var(--itf-navy) 0%, #1e293b 100%);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, .18); padding: .75rem 0;
+  }
+  .navbar-brand { font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: .6rem; }
+  .brand-dot {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb 0%, #dc2626 100%);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .35);
+  }
+  .navbar-itf .nav-link {
+    color: #cbd5e1 !important; font-weight: 500; font-size: .93rem;
+    padding: .45rem .85rem !important; border-radius: 8px; transition: all .15s ease;
+  }
+  .navbar-itf .nav-link:hover, .navbar-itf .nav-link.active {
+    color: #fff !important; background: rgba(255, 255, 255, .1);
+  }
+  .user-pill {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+    padding: .35rem .8rem; border-radius: 999px; font-size: .84rem; color: #e2e8f0;
+  }
+  .user-role-badge {
+    background: rgba(37, 99, 235, .35); color: #93c5fd;
+    padding: .1rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 600;
+  }
+  .main-wrap { flex: 1; padding: 2rem 0 3rem; }
+  .page-title { font-weight: 800; letter-spacing: -.025em; font-size: 1.75rem; margin-bottom: 1.25rem; color: var(--itf-navy); }
+  .card-itf { background: var(--itf-card); border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 12px rgba(15, 23, 42, .05); }
+  .metric-card {
+    background: var(--itf-card); border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 1.4rem 1.5rem; box-shadow: 0 2px 12px rgba(15, 23, 42, .05);
+    display: flex; align-items: center; gap: 1rem; height: 100%;
+  }
+  .metric-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+  .metric-icon.blue { background: #eff6ff; color: #2563eb; }
+  .metric-icon.red  { background: #fef2f2; color: #dc2626; }
+  .metric-icon.green{ background: #f0fdf4; color: #16a34a; }
+  .metric-value { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+  .metric-label { font-size: .82rem; color: var(--itf-muted); font-weight: 500; }
+  .table-itf { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+  .table-itf thead th { background: #f8fafc; color: #475569; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; border-bottom: 1px solid #e2e8f0; padding: .85rem 1rem; }
+  .table-itf tbody td { padding: .8rem 1rem; vertical-align: middle; border-color: #f1f5f9; font-size: .92rem; }
+  .table-itf tbody tr:hover { background: #f8fafc; }
+  .btn-itf-primary { background: var(--itf-blue); border-color: var(--itf-blue); color: #fff; font-weight: 600; border-radius: 10px; padding: .55rem 1.15rem; }
+  .btn-itf-primary:hover { background: #1e40af; color: #fff; }
+  .badge-soft-success { background: #dcfce7; color: #166534; font-weight: 600; }
+  .badge-soft-danger  { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  .badge-soft-info    { background: #dbeafe; color: #1e40af; font-weight: 600; }
+  .score-badge { display: inline-block; padding: .2rem .65rem; border-radius: 8px; font-weight: 700; font-size: .88rem; }
+  .score-high { background: #dcfce7; color: #166534; }
+  .score-mid  { background: #fef9c3; color: #854d0e; }
+  .score-low  { background: #fee2e2; color: #991b1b; }
+  .auth-card { max-width: 460px; margin: 2.5rem auto; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 12px 40px rgba(15, 23, 42, .08); padding: 2.25rem 2.25rem 2rem; }
+  .auth-logo { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8 0%, #dc2626 100%); color: #fff; font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 8px 20px rgba(29, 78, 216, .3); }
+  .form-control, .form-select { border-radius: 10px; border: 1px solid #cbd5e1; padding: .6rem .85rem; font-size: .94rem; }
+  .form-control:focus, .form-select:focus { border-color: var(--itf-blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, .15); }
+  .auth-link { color: var(--itf-blue); font-weight: 600; text-decoration: none; }
+  .auth-link:hover { text-decoration: underline; }
+  footer { color: #94a3b8; font-size: .82rem; text-align: center; padding: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+{% set roles = user.roles if user else [] %}
+{% set is_admin = 'Администратор' in roles %}
+{% set is_coach = 'Тренер' in roles %}
+{% set is_athlete = 'Спортсмен' in roles %}
+{% set pure_athlete = is_athlete and not is_admin and not is_coach %}
+
+<nav class="navbar navbar-expand-lg navbar-itf">
+  <div class="container">
+    <a class="navbar-brand text-white" href="/"><span class="brand-dot">T</span>Tul Analyzer</a>
+    {% if user %}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-4 me-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-bar-chart-line me-1"></i>Дашборд</a></li>
+        <li class="nav-item"><a class="nav-link" href="/sessions"><i class="bi bi-camera-video me-1"></i>{% if pure_athlete %}Мои сессии{% else %}Сессии{% endif %}</a></li>
+        <li class="nav-item"><a class="nav-link" href="/analyze"><i class="bi bi-cloud-upload me-1"></i>Загрузить туль</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reports"><i class="bi bi-file-earmark-bar-graph me-1"></i>Отчёты</a></li>
+        {% if is_coach or is_admin %}
+        <li class="nav-item"><a class="nav-link" href="/athletes"><i class="bi bi-person-badge me-1"></i>Спортсмены</a></li>
+        {% endif %}
+        {% if is_admin %}
+        <li class="nav-item"><a class="nav-link" href="/imports"><i class="bi bi-upload me-1"></i>Импорт</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/users"><i class="bi bi-people me-1"></i>Пользователи</a></li>
+        <li class="nav-item"><a class="nav-link" href="/backups"><i class="bi bi-hdd-network me-1"></i>Бэкапы</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <span class="user-pill"><i class="bi bi-person-circle"></i><span>{{ user.логин }}</span>
+          {% for r in user.roles %}<span class="user-role-badge">{{ r }}</span>{% endfor %}
+        </span>
+        <a href="/logout" class="btn btn-sm btn-outline-light" style="border-radius:10px;">Выйти</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="main-wrap"><div class="container">{% block content %}{% endblock %}</div></div>
+<footer class="container">Tul Analyzer — система анализа техники тулей ITF</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — Tul Analyzer{% endblock %}
+{% block content %}
+<h1 class="page-title">Пользователи</h1>
+<div class="table-itf">
+  <table class="table table-itf mb-0">
+    <thead><tr><th>ID</th><th>Логин</th><th>Email</th><th>Роли</th><th>Статус</th><th class="text-end">Действие</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td class="text-muted">#{{ u.id }}</td>
+      <td class="fw-semibold">{{ u.логин }}</td>
+      <td class="text-muted">{{ u.email or '—' }}</td>
+      <td><span class="badge badge-soft-info">{{ u.roles or '—' }}</span></td>
+      <td>
+        {% if u.заблокирован %}<span class="badge badge-soft-danger">заблокирован</span>
+        {% else %}<span class="badge badge-soft-success">активен</span>{% endif %}
+      </td>
+      <td class="text-end">
+      {% if u.заблокирован %}
+        <form method="post" action="/admin/users/{{ u.id }}/unblock" style="display:inline">
+          <button class="btn btn-sm btn-outline-success" style="border-radius:8px;">Разблокировать</button>
+        </form>
+      {% else %}
+        <form method="post" action="/admin/users/{{ u.id }}/block" style="display:inline">
+          <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;">Блокировать</button>
+        </form>
+      {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

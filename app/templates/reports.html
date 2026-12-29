@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Отчёты — Tul Analyzer{% endblock %}
+{% block content %}
+<h1 class="page-title">Отчёты</h1>
+<div class="row g-3">
+  <div class="col-12">
+    <a href="/reports/r1" class="text-decoration-none">
+      <div class="card-itf p-3 d-flex flex-row align-items-center gap-3">
+        <div class="metric-icon blue"><i class="bi bi-graph-up"></i></div>
+        <div>
+          <div class="fw-bold text-dark">1. Динамика среднего балла спортсмена по месяцам</div>
+          <div class="metric-label">GROUP BY, DATE_TRUNC, параметры периода и спортсмена</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-12">
+    <a href="/reports/r2" class="text-decoration-none">
+      <div class="card-itf p-3 d-flex flex-row align-items-center gap-3">
+        <div class="metric-icon red"><i class="bi bi-exclamation-diamond"></i></div>
+        <div>
+          <div class="fw-bold text-dark">2. Топ частых ошибок в группе за период</div>
+          <div class="metric-label">JOIN 6 таблиц, GROUP BY, AVG отклонения</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-12">
+    <a href="/reports/r3" class="text-decoration-none">
+      <div class="card-itf p-3 d-flex flex-row align-items-center gap-3">
+        <div class="metric-icon green"><i class="bi bi-trophy"></i></div>
+        <div>
+          <div class="fw-bold text-dark">3. Средний балл по тулю в группе</div>
+          <div class="metric-label">MIN/MAX/AVG, HAVING AVG > 0</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-12">
+    <a href="/reports/r4" class="text-decoration-none">
+      <div class="card-itf p-3 d-flex flex-row align-items-center gap-3">
+        <div class="metric-icon blue"><i class="bi bi-clipboard-x"></i></div>
+        <div>
+          <div class="fw-bold text-dark">4. Сессии с низким баллом</div>
+          <div class="metric-label">Параметр min_score, JOIN + LEFT JOIN</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-12">
+    <a href="/reports/r5" class="text-decoration-none">
+      <div class="card-itf p-3 d-flex flex-row align-items-center gap-3">
+        <div class="metric-icon green"><i class="bi bi-list-check"></i></div>
+        <div>
+          <div class="fw-bold text-dark">5. Техники и стойки по элементам туля</div>
+          <div class="metric-label">Справочники ITF: стойки, техники, направления</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

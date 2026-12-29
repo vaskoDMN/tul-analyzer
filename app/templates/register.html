@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="auth-card" style="max-width:520px;">
+  <div class="auth-logo">T</div>
+  <h2 class="text-center fw-bold mb-1" style="font-size:1.45rem;">Регистрация</h2>
+  <p class="text-center text-muted mb-4" style="font-size:.9rem;">Создайте аккаунт тренера или спортсмена</p>
+
+  {% if error %}
+  <div class="alert alert-danger py-2" style="border-radius:10px; font-size:.9rem;">
+    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/register">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Роль <span class="text-danger">*</span></label>
+        <select name="role" id="roleSelect" class="form-select" required>
+          <option value="Спортсмен" {% if form and form.role == 'Спортсмен' %}selected{% endif %}>Спортсмен</option>
+          <option value="Тренер" {% if form and form.role == 'Тренер' %}selected{% endif %}>Тренер</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Логин <span class="text-danger">*</span></label>
+        <input name="login" class="form-control" required minlength="3"
+               value="{{ form.login if form else '' }}" placeholder="например, ivan_itf">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Email</label>
+        <input type="email" name="email" class="form-control"
+               value="{{ form.email if form else '' }}" placeholder="user@example.com">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">ФИО</label>
+        <input name="full_name" class="form-control"
+               value="{{ form.full_name if form else '' }}" placeholder="Иванов Иван Иванович">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Пароль <span class="text-danger">*</span></label>
+        <input type="password" name="password" class="form-control" required minlength="6" placeholder="Минимум 6 символов">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Повторите пароль <span class="text-danger">*</span></label>
+        <input type="password" name="password2" class="form-control" required minlength="6" placeholder="Повторите пароль">
+      </div>
+
+      <!-- Coach fields -->
+      <div class="col-12 coach-fields" style="display:none;">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Квалификация тренера</label>
+        <input name="qualification" class="form-control"
+               value="{{ form.qualification if form else '' }}" placeholder="например, III дан">
+      </div>
+
+      <!-- Athlete fields -->
+      <div class="col-md-6 athlete-fields">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Пояс (гып / дан)</label>
+        <input name="belt" class="form-control"
+               value="{{ form.belt if form else '' }}" placeholder="например, 10 гып">
+      </div>
+      <div class="col-md-6 athlete-fields">
+        <label class="form-label fw-semibold" style="font-size:.86rem;">Рост, см</label>
+        <input name="height_cm" class="form-control"
+               value="{{ form.height_cm if form else '' }}" placeholder="например, 175">
+      </div>
+    </div>
+
+    <button class="btn btn-itf-primary w-100 mt-4">Создать аккаунт</button>
+  </form>
+
+  <div class="text-center mt-4 pt-3 border-top" style="font-size:.9rem;">
+    Уже есть аккаунт? <a href="/login" class="auth-link">Войти</a>
+  </div>
+</div>
+
+<script>
+  const roleSel = document.getElementById('roleSelect');
+  function syncRoleFields() {
+    const isCoach = roleSel.value === 'Тренер';
+    document.querySelectorAll('.coach-fields').forEach(el => el.style.display = isCoach ? '' : 'none');
+    document.querySelectorAll('.athlete-fields').forEach(el => el.style.display = isCoach ? 'none' : '');
+  }
+  roleSel.addEventListener('change', syncRoleFields);
+  syncRoleFields();
+</script>
+{% endblock %}

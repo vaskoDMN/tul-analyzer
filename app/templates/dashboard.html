@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <h1 class="page-title mb-0">Дашборд аналитики</h1>
+  <span class="badge badge-soft-info">{{ scope_label }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon blue"><i class="bi bi-collection-play"></i></div>
+      <div><div class="metric-value">{{ total.n }}</div><div class="metric-label">Всего сессий</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon green"><i class="bi bi-star"></i></div>
+      <div><div class="metric-value">{{ total.avg }}</div><div class="metric-label">Средний балл</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+      <div><div class="metric-value">{{ top_errors|length }}</div><div class="metric-label">Типов ошибок в топе</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h5 class="fw-bold mb-3">Топ ошибок</h5>
+    <div class="table-itf">
+      <table class="table table-itf mb-0">
+        <thead><tr><th>Тип ошибки</th><th class="text-end">Кол-во</th></tr></thead>
+        <tbody>
+        {% for e in top_errors %}
+        <tr><td>{{ e.name }}</td><td class="text-end fw-semibold">{{ e.cnt }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" class="text-center text-muted py-3">Нет данных</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <h5 class="fw-bold mb-3">Рейтинг спортсменов</h5>
+    <div class="table-itf">
+      <table class="table table-itf mb-0">
+        <thead><tr><th>#</th><th>Спортсмен</th><th class="text-end">Средний балл</th></tr></thead>
+        <tbody>
+        {% for r in ranking %}
+        <tr>
+          <td><span class="badge bg-secondary rounded-pill">{{ r.rk }}</span></td>
+          <td>{{ r.name }}</td>
+          <td class="text-end"><span class="score-badge {{ 'score-high' if r.avg_score >= 80 else ('score-mid' if r.avg_score >= 65 else 'score-low') }}">{{ r.avg_score }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center text-muted py-3">Нет данных</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

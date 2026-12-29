@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ report }} — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+  <h1 class="page-title mb-0">{{ report }}</h1>
+  <a href="/reports" class="btn btn-outline-secondary btn-sm" style="border-radius:8px;"><i class="bi bi-arrow-left me-1"></i>Все отчёты</a>
+</div>
+
+<div class="card-itf p-3 mb-3">
+  <div class="d-flex flex-wrap gap-4 align-items-center" style="font-size:.86rem;">
+    <span><i class="bi bi-person me-1 text-primary"></i><strong>Пользователь:</strong> {{ operator_login }}</span>
+    <span><i class="bi bi-clock me-1 text-primary"></i><strong>Дата:</strong> {{ date }}</span>
+    <span><i class="bi bi-sliders me-1 text-primary"></i><strong>Параметры:</strong> <code>{{ params }}</code></span>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <a class="btn btn-sm btn-outline-primary" style="border-radius:8px;" href="?fmt=csv&{{ request.query_params|urlencode }}">
+      <i class="bi bi-filetype-csv me-1"></i>Скачать CSV
+    </a>
+    <a class="btn btn-sm btn-outline-success" style="border-radius:8px;" href="?fmt=xlsx&{{ request.query_params|urlencode }}">
+      <i class="bi bi-file-earmark-excel me-1"></i>Скачать XLSX
+    </a>
+  </div>
+</div>
+
+<div class="table-itf">
+  <table class="table table-itf mb-0">
+    <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>{% for h in headers %}<td>{{ r[h] }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted mt-2" style="font-size:.86rem;">Всего строк: {{ rows|length }}</p>
+{% endblock %}

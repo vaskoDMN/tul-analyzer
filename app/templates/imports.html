@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Импорт данных — Tul Analyzer{% endblock %}
+{% block content %}
+<h1 class="page-title">Импорт данных</h1>
+
+<div class="card-itf p-4 mb-4">
+  <h5 class="fw-bold mb-3">Загрузка правил Чон-Джи (CSV)</h5>
+  <form method="post" action="/imports/chon-ji" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+    <input type="file" name="file" accept=".csv" class="form-control" style="max-width:400px;" required>
+    <button class="btn btn-itf-primary"><i class="bi bi-upload me-1"></i>Импортировать</button>
+  </form>
+  <div class="metric-label mt-2">Ожидаемые колонки: movement, stance, technique, limb, direction, full_text, page</div>
+</div>
+
+<h5 class="fw-bold mb-3">Журнал импорта</h5>
+<div class="table-itf">
+  <table class="table table-itf mb-0">
+    <thead><tr><th>Дата</th><th>Файл</th><th>Всего</th><th>Принято</th><th>Отклонено</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+    <tr>
+      <td class="text-muted">{{ l.дата.strftime('%Y-%m-%d %H:%M') if l.дата else '—' }}</td>
+      <td class="fw-medium">{{ l.имя_файла }}</td>
+      <td>{{ l.всего_строк }}</td>
+      <td><span class="badge badge-soft-success">{{ l.принято }}</span></td>
+      <td><span class="badge {{ 'badge-soft-danger' if l.отклонено > 0 else 'badge-soft-info' }}">{{ l.отклонено }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

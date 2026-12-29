@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Сессия #{{ s.id_сессии }} — Tul Analyzer{% endblock %}
+{% block content %}
+{% if just_uploaded %}
+<div class="alert alert-success" style="border-radius:12px;">
+  <i class="bi bi-check-circle me-1"></i>Туль загружен и оценён! Результаты ниже.
+</div>
+{% endif %}
+
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <h1 class="page-title mb-0">Сессия #{{ s.id_сессии }}</h1>
+  <a href="/sessions" class="btn btn-outline-secondary btn-sm" style="border-radius:8px;"><i class="bi bi-arrow-left me-1"></i>К списку</a>
+</div>
+
+<div class="card-itf p-3 mb-4 d-flex flex-wrap gap-4 align-items-center" style="font-size:.92rem;">
+  <span><strong>Спортсмен:</strong> {{ sport.ФИО if sport else '—' }}</span>
+  <span><strong>Туль:</strong> {{ tul.название if tul else '—' }}</span>
+  <span><strong>Эталон:</strong> {{ 'да' if s.является_эталоном else 'нет' }}</span>
+  <span><strong>Дата:</strong> {{ s.дата_записи.strftime('%Y-%m-%d %H:%M') if s.дата_записи else '—' }}</span>
+</div>
+
+{% if o %}
+<div class="card-itf p-4 mb-4 d-flex flex-row align-items-center gap-4">
+  <div>
+    <div class="metric-label">Итоговый балл</div>
+    <div class="metric-value" style="font-size:2.2rem;">{{ o.итоговый_балл }}</div>
+  </div>
+  <div>
+    <div class="metric-label">Статус</div>
+    <div class="mt-1"><span class="badge {{ 'badge-soft-success' if o.итоговый_балл >= 80 else ('badge-soft-info' if o.итоговый_балл >= 65 else 'badge-soft-danger') }}">{{ o.статус or '—' }}</span></div>
+  </div>
+</div>
+
+<h5 class="fw-bold mb-3">Найденные ошибки ({{ errs|length }})</h5>
+<div class="table-itf mb-4">
+  <table class="table table-itf mb-0">
+    <thead><tr><th>Тип ошибки</th><th>Кадр</th><th>Отклонение</th><th>Важность</th></tr></thead>
+    <tbody>
+    {% for e in errs %}
+    <tr>
+      <td>{{ e.name }}</td>
+      <td>{{ e.frame }}</td>
+      <td>{{ e.dev }}</td>
+      <td>
+        {% if e.imp == 'критическая' %}<span class="badge badge-soft-danger">критическая</span>
+        {% elif e.imp == 'высокая' %}<span class="badge badge-soft-danger">высокая</span>
+        {% elif e.imp == 'средняя' %}<span class="badge badge-soft-info">средняя</span>
+        {% else %}<span class="badge badge-soft-success">{{ e.imp or '—' }}</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="text-center text-muted py-3">Ошибок не найдено — отличное выполнение!</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5 class="fw-bold mb-3">Рекомендации ({{ recs|length }})</h5>
+<div class="card-itf p-4">
+  {% if recs %}
+  <ul class="mb-0">{% for r in recs %}<li class="mb-2">{{ r.текст }}</li>{% endfor %}</ul>
+  {% else %}<span class="text-muted">Рекомендаций нет</span>{% endif %}
+</div>
+{% else %}
+<div class="alert alert-secondary">Оценки для этой сессии пока нет.</div>
+{% endif %}
+{% endblock %}

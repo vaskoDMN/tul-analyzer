@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="auth-card text-center" style="max-width:520px;">
+  <div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:18px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
+    <i class="bi bi-shield-lock"></i>
+  </div>
+  <h2 class="fw-bold mb-2" style="font-size:1.45rem;">Доступ запрещён</h2>
+  <p class="text-muted mb-4">{{ detail or 'Недостаточно прав для доступа к этому разделу.' }}</p>
+  {% if user %}
+  <div class="mb-3" style="font-size:.9rem;">
+    Ваша роль:
+    {% for r in user.roles %}<span class="badge badge-soft-info me-1">{{ r }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <a href="/" class="btn btn-itf-primary">На главную</a>
+</div>
+{% endblock %}

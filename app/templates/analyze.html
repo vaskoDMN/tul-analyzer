@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Загрузить туль — Tul Analyzer{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="page-title mb-0">Загрузить и оценить туль</h1>
+  <a href="/sessions" class="btn btn-outline-secondary btn-sm" style="border-radius:8px;"><i class="bi bi-arrow-left me-1"></i>К сессиям</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger" style="border-radius:12px;">
+  <i class="bi bi-exclamation-triangle me-1"></i>{{ error }}
+</div>
+{% endif %}
+
+<div class="card-itf p-4" style="max-width:680px;">
+  <form method="post" action="/analyze" enctype="multipart/form-data" id="analyzeForm">
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Туль</label>
+      <select name="tul_id" class="form-select" required>
+        {% for t in tuls %}
+        <option value="{{ t.id_туля }}" {% if t.номер_туля == 1 %}selected{% endif %}>{{ t.название }} ({{ t.требуемый_пояс or '—' }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Спортсмен</label>
+      {% if is_athlete %}
+        <input type="hidden" name="athlete_id" value="{{ athletes[0].id_спортсмена if athletes else 0 }}">
+        <input class="form-control" value="{{ athletes[0].ФИО if athletes else 'Профиль спортсмена не найден' }}" disabled>
+      {% else %}
+        <select name="athlete_id" class="form-select" required>
+          <option value="">— выберите спортсмена —</option>
+          {% for a in athletes %}
+          <option value="{{ a.id_спортсмена }}" {% if selected_athlete == a.id_спортсмена %}selected{% endif %}>
+            {{ a.ФИО }}{% if a.пояс %} · {{ a.пояс }}{% endif %}{% if a.id_тренера is none %} (не закреплён){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <div class="metric-label mt-1">Если спортсмена нет в списке — зарегистрируйте его и закрепите на странице «Спортсмены».</div>
+      {% endif %}
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label fw-semibold">Видео (.mp4/.mov/.avi) или CSV с углами (.csv)</label>
+      <input type="file" name="file" class="form-control" accept=".mp4,.mov,.avi,.csv" required>
+      <div class="metric-label mt-1">
+        Видео анализируется автоматически (MediaPipe Pose, ~5–15 сек — кадры прореживаются и уменьшаются для скорости).
+        CSV — опционально, для быстрой проверки или загрузки уже рассчитанных углов
+        (<code>left_knee,right_knee,left_elbow,right_elbow,left_hip,right_hip</code>).
+      </div>
+    </div>
+
+    <button class="btn btn-itf-primary" id="submitBtn">
+      <i class="bi bi-play-circle me-1"></i>Загрузить и оценить
+    </button>
+    <span id="spinner" class="ms-3 text-muted" style="display:none;">
+      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+      Идёт анализ видео, подождите 5–15 секунд…
+    </span>
+  </form>
+</div>
+
+<script>
+  document.getElementById('analyzeForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'Анализ…';
+    document.getElementById('spinner').style.display = 'inline-block';
+  });
+</script>
+{% endblock %}
